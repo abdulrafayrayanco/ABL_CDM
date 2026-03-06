@@ -1,0 +1,111 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import Header from '../components/Header';
+import Footer from '../components/Footer';
+
+
+const CashInsert = ({ language }) => {
+  const navigate = useNavigate();
+  const [timeLeft, setTimeLeft] = useState(120); // 2 minutes
+
+  const content = {
+    en: {
+      title: 'Insert Cash',
+      instruction: 'Please insert cash notes into the machine',
+      timeRemaining: 'Time Remaining',
+      acceptedDenominations: 'Accepted Denominations',
+      denominations: ['PKR 5000', 'PKR 1000', 'PKR 500', 'PKR 100', 'PKR 50']
+    },
+    ur: {
+      title: 'نقد رقم داخل کریں',
+      instruction: 'براہ کرم مشین میں نقد نوٹ داخل کریں',
+      timeRemaining: 'باقی وقت',
+      acceptedDenominations: 'قابل قبول نوٹ',
+      denominations: ['PKR 5000', 'PKR 1000', 'PKR 500', 'PKR 100', 'PKR 50']
+    }
+  };
+
+  const text = content[language] || content.en;
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTimeLeft((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          // Simulate notes inserted after countdown
+          navigate('/notes-summary');
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [navigate]);
+
+  const formatTime = (seconds) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const progress = (timeLeft / 120) * 100;
+
+  return (
+    <div className={styles.container} dir={language === 'ur' ? 'rtl' : 'ltr'}>
+      <Header language={language} />
+      <main className={styles.main}>
+        <h2 className={`${styles.title} ${language === 'ur' ? 'urdu-text' : ''}`}>
+          {text.title}
+        </h2>
+        <p className={`${styles.instruction} ${language === 'ur' ? 'urdu-text' : ''}`}>
+          {text.instruction}
+        </p>
+        <div className={styles.timerContainer}>
+          <svg className={styles.timerSvg} viewBox="0 0 200 200">
+            <circle
+              cx="100"
+              cy="100"
+              r="90"
+              fill="none"
+              stroke="var(--abl-border)"
+              strokeWidth="10"
+            />
+            <circle
+              cx="100"
+              cy="100"
+              r="90"
+              fill="none"
+              stroke="var(--abl-primary)"
+              strokeWidth="10"
+              strokeDasharray={`${2 * Math.PI * 90}`}
+              strokeDashoffset={`${2 * Math.PI * 90 * (1 - progress / 100)}`}
+              transform="rotate(-90 100 100)"
+            />
+          </svg>
+          <div className={styles.timerText}>
+            <div className={styles.time}>{formatTime(timeLeft)}</div>
+            <div className={`${styles.timeLabel} ${language === 'ur' ? 'urdu-text' : ''}`}>
+              {text.timeRemaining}
+            </div>
+          </div>
+        </div>
+        <div className={styles.denominations}>
+          <h3 className={`${styles.denomTitle} ${language === 'ur' ? 'urdu-text' : ''}`}>
+            {text.acceptedDenominations}
+          </h3>
+          <ul className={styles.denomList}>
+            {text.denominations.map((denom, index) => (
+              <li key={index} className={styles.denomItem}>
+                {denom}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </main>
+      <Footer language={language} />
+    </div>
+  );
+};
+
+export default CashInsert;
